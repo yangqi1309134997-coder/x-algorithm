@@ -1,0 +1,149 @@
+# P0级算法改进配置文件
+# 包含多层缓存、动态批次、监控告警、时间感知检索的配置
+
+# 多层缓存配置
+multi_level_cache:
+  enabled: true
+  l1_cache:
+    max_size: 10000
+    ttl_seconds: 300  # 5分钟
+  l2_cache:
+    enabled: true
+    redis_url: "redis://localhost:6379"
+    max_size: 100000
+    ttl_seconds: 3600  # 1小时
+  l3_cache:
+    enabled: true
+    cache_dir: "./cache_data"
+    max_size: 1000000
+    ttl_seconds: 86400  # 24小时
+
+# 动态批次配置
+dynamic_batch:
+  enabled: true
+  min_batch_size: 1
+  max_batch_size: 128
+  target_latency_ms: 100
+  latency_tolerance_ms: 50
+  adjustment_factor: 0.1
+  latency_history_size: 100
+  cpu_history_size: 100
+  memory_history_size: 100
+
+# 监控告警配置
+monitoring:
+  enabled: true
+  prometheus_port: 9090
+  metrics_update_interval_seconds: 60
+  
+  # 告警规则
+  alerts:
+    # QPS异常告警
+    - name: "high_qps"
+      type: "qps_anomaly"
+      level: "warning"
+      threshold: 1000.0
+      comparison: "greater_than"
+      duration_seconds: 60
+      enabled: true
+    
+    # 延迟异常告警
+    - name: "high_latency"
+      type: "latency_anomaly"
+      level: "warning"
+      threshold: 200.0
+      comparison: "greater_than"
+      duration_seconds: 60
+      enabled: true
+    
+    # 错误率异常告警
+    - name: "high_error_rate"
+      type: "error_rate_anomaly"
+      level: "critical"
+      threshold: 0.05
+      comparison: "greater_than"
+      duration_seconds: 60
+      enabled: true
+    
+    # 缓存命中率告警
+    - name: "low_cache_hit_rate"
+      type: "cache_hit_rate_anomaly"
+      level: "warning"
+      threshold: 0.5
+      comparison: "less_than"
+      duration_seconds: 300
+      enabled: true
+    
+    # 系统资源告警
+    - name: "high_cpu_usage"
+      type: "system_resource_anomaly"
+      level: "critical"
+      threshold: 0.8
+      comparison: "greater_than"
+      duration_seconds: 60
+      enabled: true
+    - name: "high_memory_usage"
+      type: "system_resource_anomaly"
+      level: "critical"
+      threshold: 0.8
+      comparison: "greater_than"
+      duration_seconds: 60
+      enabled: true
+
+  # 通知渠道
+  notifiers:
+    email:
+      enabled: false
+      smtp_server: "smtp.example.com"
+      smtp_port: 587
+      smtp_username: "alerts@example.com"
+      smtp_password: "password"
+      from_email: "noreply@example.com"
+      to_emails: ["admin@example.com", "ops@example.com"]
+    
+    slack:
+      enabled: false
+      webhook_url: "https://hooks.slack.com/services/YOUR_WEBHOOK"
+      channel: "#alerts"
+    
+    pagerduty:
+      enabled: false
+      service_key: "YOUR_SERVICE_KEY"
+      routing_key: "YOUR_ROUTING_KEY"
+
+# 时间感知检索配置
+time_aware_retrieval:
+  enabled: true
+  decay_rate: 0.1
+  time_windows: [1, 6, 24, 168]  # 小时、中时、大时、周
+  min_weight: 0.01
+  interest_drift_threshold: 0.3  # 相似度阈值
+
+# 日志配置
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/app.log"
+  max_bytes: 10485760  # 100MB
+  backup_count: 5
+
+# Redis配置（用于L2缓存）
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0  # 默认数据库
+  pool_size: 10
+  max_retries: 3
+  timeout_seconds: 5
+
+# 数据库配置（用于L3缓存）
+database:
+  type: "sqlite"  # sqlite, postgres, mysql
+  connection_string: "sqlite:///home_mixer.db"
+  pool_size: 5
+
+# Prometheus配置
+prometheus:
+  enabled: true
+  metrics_port: 9090
+  scrape_interval_seconds: 15
